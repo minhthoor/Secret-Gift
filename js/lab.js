@@ -215,7 +215,9 @@ export class LabScene extends Phaser.Scene {
         }).setDepth(4);
         const follow = () => { const [x, y] = mouth(); bits.setPosition(x, y); dust.setPosition(x, y); };
         this.events.on('update', follow);
-        this.time.delayedCall(640, () => this.events.off('update', follow));
+        const unfollow = () => this.events.off('update', follow);
+        this.events.once('shutdown', unfollow);
+        this.time.delayedCall(640, () => { unfollow(); this.events.off('shutdown', unfollow); });
         this.tweens.add({ targets: unit, angle: tilt - 12, duration: 120, yoyo: true, repeat: 2 });
         this.time.delayedCall(620, () => {
           bits.stop(); dust.stop();

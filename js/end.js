@@ -33,10 +33,11 @@ export class EndScene extends Phaser.Scene {
     txt(this, W / 2, 610, 'Giáng sinh vui vẻ,\n' + ch.name + '!', 40, 0xe23b3b, { lineSpacing: -10 }).setDepth(12);
     txt(this, W / 2, 740, WISHES[id], 24, 0x1d2a44, { wordWrap: { width: 400 } }).setDepth(12);
 
-    this.events.on('update', (tm, dt) => this.heartBg.tick(dt));
+
     button(this, W / 2, 895, 'Chơi lại', () => {
       save.data.pet = null; save.write();
       this.scene.start('Lab');
     }, { w: 260, fill: t.btn, color: t.btnText }).setDepth(12);
   }
+  update(t, dt) { if (this.heartBg) this.heartBg.tick(dt); }
 }
