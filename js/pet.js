@@ -302,10 +302,14 @@ export class PetScene extends Phaser.Scene {
   }
 
   poke() {
+    // chạm liên tục: bỏ qua khi động tác trước chưa xong, để nhân vật không bị lệch, méo hay lơ lửng
+    if (this.pokeBusy) return;
+    this.pokeBusy = true;
+    const reset = () => { this.hero.setPosition(CX, FEET_Y).setAngle(0).setScale(1); this.pokeBusy = false; };
     const r = Phaser.Math.Between(0, 2);
-    if (r === 0) this.tweens.add({ targets: this.hero, y: FEET_Y - 60, duration: 200, yoyo: true, ease: 'Quad.out' });
-    if (r === 1) this.tweens.add({ targets: this.hero, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 2, onComplete: () => this.hero.setAngle(0) });
-    if (r === 2) this.tweens.add({ targets: this.hero, scaleX: 1.15, scaleY: 0.85, duration: 120, yoyo: true });
+    if (r === 0) this.tweens.add({ targets: this.hero, y: { from: FEET_Y, to: FEET_Y - 60 }, duration: 200, yoyo: true, ease: 'Quad.out', onComplete: reset });
+    if (r === 1) this.tweens.add({ targets: this.hero, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 2, onComplete: reset });
+    if (r === 2) this.tweens.add({ targets: this.hero, scaleX: { from: 1, to: 1.15 }, scaleY: { from: 1, to: 0.85 }, duration: 120, yoyo: true, onComplete: reset });
     const h = this.add.image(CX + Phaser.Math.Between(-60, 60), FEET_Y - this.heroImg.displayHeight, 'heart').setDepth(30);
     this.tweens.add({ targets: h, y: h.y - 80, alpha: 0, duration: 900, onComplete: () => h.destroy() });
     sfx.bell();
@@ -361,7 +365,7 @@ export class PetScene extends Phaser.Scene {
         im.disableInteractive();
         this.tweens.add({ targets: im, x: m.x, y: m.y, scale: 0, duration: 400, onComplete: () => {
           sfx.chomp(); this.gain('hunger', f.value);
-          this.tweens.add({ targets: this.heroImg, scaleY: this.heroImg.scaleY * 0.92, duration: 100, yoyo: true, repeat: 2 });
+          if (!this.pokeBusy) { this.pokeBusy = true; this.tweens.add({ targets: this.hero, scaleY: { from: 1, to: 0.92 }, duration: 100, yoyo: true, repeat: 2, onComplete: () => { this.hero.setScale(1); this.pokeBusy = false; } }); }
           for (let k = 0; k < 3; k++) { const h = this.add.image(m.x + (k - 1) * 40, m.y - 40, 'heart').setDepth(30); this.tweens.add({ targets: h, y: h.y - 70, alpha: 0, duration: 800, delay: k * 100, onComplete: () => h.destroy() }); }
           // không tự đóng: món ăn hiện lại trên đĩa để cho ăn tiếp
           if (this.mode !== 'feed') return;
@@ -484,7 +488,7 @@ export class PetScene extends Phaser.Scene {
       taps++;
       if (gained < 30) { const v = Math.min(PET.workPerTap, 30 - gained); gained += v; this.gain('brain', v); }
       counter.setText(taps + ' / ' + PET.workTaps);
-      this.tweens.add({ targets: this.heroImg, y: 6, duration: 50, yoyo: true });
+      if (this.workBob) this.workBob.stop(); this.heroImg.y = 0; this.workBob = this.tweens.add({ targets: this.heroImg, y: { from: 0, to: 6 }, duration: 50, yoyo: true, onComplete: () => { this.heroImg.y = 0; } });
       if (isVy) {
         sfx.type(); prog.setScale(0.2 + 0.8 * taps / PET.workTaps).setAlpha(0.4 + 0.6 * taps / PET.workTaps);
         this.tweens.add({ targets: needle, y: needle.y + 10, duration: 60, yoyo: true });
