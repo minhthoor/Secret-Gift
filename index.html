@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Secret Gift</title>
+<meta name="claude:search" content="Secret Gift is a small Christmas browser game for phones. Players drag ingredients into a magic cauldron in a cartoon lab to create a character, then raise it like a virtual pet with feeding, bathing, working and a tap-to-fly minigame. Flat colors and thick black outlines, portrait layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2a44; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #game { position: fixed; inset: 0; }
+  #game canvas { border-radius: 0; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: 800 24px "Baloo 2", system-ui, sans-serif; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #ff5fa2; color: #fff; place-items: center; text-align: center;
+    font: 800 28px "Baloo 2", system-ui, sans-serif; padding: 24px; -webkit-text-stroke: 1px #000; }
+  @media (orientation: landscape) and (max-height: 500px) { #rotate { display: grid; } }
+</style>
+</head>
+<body>
+<div id="loading">Đang tải...</div>
+<div id="game"></div>
+<div id="rotate">Xoay dọc điện thoại để chơi nhé</div>
+<script src="js/phaser.min.js"></script>
+<script>
+  // Chờ font tải xong rồi mới chạy game, để chữ tiếng Việt hiện đúng font.
+  (async () => {
+    try { await Promise.race([document.fonts.load('800 32px "Baloo 2"'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    document.getElementById('loading').remove();
+    import('./js/main.js');
+  })();
+</script>
+</body>
+</html>
