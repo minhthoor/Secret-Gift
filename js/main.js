@@ -69,7 +69,6 @@ class TitleScene extends Phaser.Scene {
       if (save.data.pet) this.askContinue(); else this.scene.start('Lab');
     }, { w: 280, h: 76, size: 36 });
     soundButton(this, W - 44, 44);
-    txt(this, W / 2, H - 40, 'Bản chơi thử: hình và công thức là tạm', 18, 0x1d2a44).setAlpha(0.6);
   }
   askContinue() {
     dim(this);

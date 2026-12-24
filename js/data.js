@@ -40,7 +40,7 @@ export const RECIPES = {
   utu: ['bac',  'chanh',    'chuonchuon', 'ansang', 'nang'], // theo form của Utu
   vy:  ['bac',  'da',       'raumeo', 'choi',    'mua'],  // theo form của Vy
   ben: ['vang', 'dau',      'vayca',  'bap',     'mua'],  // theo form của Ben
-  dat: ['bac',  'caphe',    'longvu', 'taycam',  'sao'],
+  dat: ['bac',  'caphe',    'raumeo', 'bap',     'mua'],  // theo form của Đạt
 };
 
 // Màu phòng nuôi theo theme nhân vật (tường, sọc trang trí, khung trên, bảng nút, rèm, thảm 3 vòng).
@@ -77,7 +77,7 @@ export const FOODS = [
   { id: 'banhmi', name: 'Bánh mì', value: 30 }, // món Utu ăn cả tuần không chán
   { id: 'ghe', name: 'Ghẹ', value: 40 }, // Vy: ghẹ với ốc,
   { id: 'garan', name: 'Gà rán', value: 30 }, // Thổ,
-  { id: 'cake', name: 'Món tạm 5', value: 15 },
+  { id: 'mi', name: 'Mì', value: 25 }, // Đạt: tất cả thể loại mì
 ];
 
 export const WISHES = {
@@ -85,7 +85,7 @@ export const WISHES = {
   utu: 'Năm 2027 chúc Utu ngủ đủ thật sự: render tự chạy, khách không nhắn lúc nửa đêm, sáng dậy vẫn kịp đi ăn sáng ngoài quán.',
   vy:  'Năm 2027 chúc Vy tick hết danh sách du lịch: vé rẻ, trời chiều lòng, đi đâu cũng có ghẹ với ốc. Về nhà khỏi dọn, để đó mai tính.',
   ben: 'Năm 2027 chúc Ben chốt được vụ Tây Ban Nha: giấy tờ trơn tru, bên đó cũng có bún bò. Nắng quá thì gọi về nghe mưa. Nhớ chừa cái sofa cho tụi này qua ở ké.',
-  dat: 'Lời chúc Noel riêng cho Đạt sẽ nằm ở đây.',
+  dat: 'Năm 2027 chúc Đạt đi chơi nhiều hơn: deadline biết điều, khách duyệt key visual ngay bản đầu, cuối tuần rảnh là xách balo đi liền. Đi đâu cũng có tô mì ngon là được.',
 };
 
 // Thông số nuôi thú (giây).
@@ -112,7 +112,7 @@ export const CHAR_INFO = {
   utu: 'Một con chuồn chuồn dậy sớm: bay ra quán ăn sáng lúc nắng còn non, ổ bánh mì ngày nào cũng được. Cái gì cũng thích chua chua, ngọt thì một chút thôi.',
   vy:  'Một con mèo mê ngày đông mưa rả rích, vậy mà rảnh là xắn tay dọn nhà. Trà thì phải có đá, mâm thì phải có ghẹ với ốc, micro thì phải là Haru Haru.',
   ben: 'Một con cá thích ngày mưa: trời càng rả rích càng hợp nằm xem phim. Bên cạnh luôn có ly trà trái cây, và tô bún bò ăn cả tuần không chán.',
-  dat: '(chờ form) Thông tin của Đạt sẽ có sau khi Đạt điền form.',
+  dat: 'Một con mèo mùa hạ: tỉnh táo nhờ ly Americano, rảnh là nằm xem phim nghe mưa rả rích. Mì loại nào cũng chiều, còn bài karaoke tủ thì nhiều quá hông nhớ nổi.',
 };
 
 // Sự kiện ngẫu nhiên khi Làm việc. tag: office (gõ máy tính), sew (Vy may túi), any (ai cũng gặp).
