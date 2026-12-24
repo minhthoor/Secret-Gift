@@ -9,7 +9,7 @@ export class FlappyScene extends Phaser.Scene {
   constructor() { super('Flappy'); }
 
   create() {
-    playMusic('fast');
+    playMusic('flappy');
     this.p = save.data.pet;
     this.id = this.p ? this.p.id : 'tho';
     this.theme = THEMES[this.id];
@@ -149,7 +149,7 @@ export class FlappyScene extends Phaser.Scene {
 
   gameOver() {
     this.state = 'over';
-    sfx.bonk();
+    sfx.bonk(); sfx.gameover();
     this.cameras.main.shake(200, 0.015);
     this.bird.setTint(0xff9999);
     this.tweens.add({ targets: this.bird, y: GROUND - this.bird.displayHeight / 2, angle: 90, duration: 500, ease: 'Quad.in' });
@@ -164,6 +164,7 @@ export class FlappyScene extends Phaser.Scene {
     save.write();
 
     this.time.delayedCall(600, () => {
+      if (newBest) sfx.levelup();
       const D = 50;
       panel(this, W / 2, H / 2 - 20, 400, 420, 0xffffff, D);
       txt(this, W / 2, H / 2 - 180, 'Hết lượt!', 46, 0xff5fa2, { stroke: '#000000', strokeThickness: 8 }).setDepth(D + 1);

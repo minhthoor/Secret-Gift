@@ -5,6 +5,7 @@ import { txt, button, iconButton, confetti, lights } from './ui.js';
 import { flask, roundFlask, potShape, makeBurst, heartTunnel } from './labart.js';
 import { star } from './art.js';
 import { modal, gearButton } from './menus.js';
+import { openCollection, openInfo, bookIcon } from './collection.js';
 
 const POT = { x: 236, y: 620 };   // tâm miệng nồi
 const BENCH_Y = 788;               // mặt sàn
@@ -36,7 +37,7 @@ export class LabScene extends Phaser.Scene {
   init(data) { this.fillOnStart = data && data.fill; }
 
   create() {
-    playMusic('calm');
+    playMusic('lab');
     this.selected = [null, null, null, null, null];
     this.floaters = [null, null, null, null, null];
     this.busy = false;
@@ -48,10 +49,7 @@ export class LabScene extends Phaser.Scene {
     this.drawBox();
     this.drawSlots();
 
-    iconButton(this, 44, 44, g => {
-      g.fillStyle(0xff5fa2); g.fillRect(-14, -16, 28, 32); g.lineStyle(3, 0x000000); g.strokeRect(-14, -16, 28, 32);
-      g.lineBetween(-8, -16, -8, 16); g.fillStyle(0xffd84a); g.fillCircle(4, -2, 5);
-    }, () => this.openCollection()).setDepth(50);
+    iconButton(this, 44, 44, bookIcon, () => this.openCollection()).setDepth(50);
     gearButton(this, W - 44, 44);
     if (this.fillOnStart) this.time.delayedCall(200, () => this.cheatFill(this.fillOnStart));
   }
@@ -111,13 +109,13 @@ export class LabScene extends Phaser.Scene {
         unit.home = { x, y: y + CONT_DY[c] };
         unit.icon = icon;
         this.tweens.add({ targets: icon, angle: { from: -3, to: 3 }, duration: 900 + Math.random() * 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-        unit.on('dragstart', () => { if (unit.pouring) return; unit.dragged = true; unit.setDepth(50).setScale(1.15); sfx.pop(); });
+        unit.on('dragstart', () => { if (unit.pouring) return; unit.dragged = true; unit.setDepth(50).setScale(1.15); sfx.pickup(); });
         unit.on('drag', (p, dx, dy) => { if (!unit.pouring) unit.setPosition(dx, dy); });
         unit.on('dragend', () => {
           if (unit.pouring) return;
           const inPot = Math.abs(unit.x - POT.x) < 190 && unit.y > POT.y - 260 && unit.y < POT.y + 120;
           if (inPot && !this.busy) this.pour(gi, it, unit);
-          else this.tweens.add({ targets: unit, x: unit.home.x, y: unit.home.y, scale: 1, duration: 200, onComplete: () => unit.setDepth(0) });
+          else { sfx.drop(); this.tweens.add({ targets: unit, x: unit.home.x, y: unit.home.y, scale: 1, duration: 200, onComplete: () => unit.setDepth(0) }); }
         });
         unit.on('pointerup', () => {
           if (unit.dragged) { unit.dragged = false; return; }
@@ -201,6 +199,7 @@ export class LabScene extends Phaser.Scene {
     this.tweens.add({ targets: unit, x: px, y: py, scale: 1.15, duration: 260, ease: 'Sine.out', onComplete: () => {
       sfx.whoosh && sfx.whoosh();
       this.tweens.add({ targets: unit, angle: tilt, duration: 220, ease: 'Back.out', onComplete: () => {
+        sfx.pour();
         // miệng bình/hộp: đỉnh hình bình (cách tâm 32px ở scale 1), xoay theo góc nghiêng, bám theo khi bình lắc
         const mouth = () => { const r = Phaser.Math.DegToRad(unit.angle), m = 32 * unit.scale; return [unit.x + m * Math.sin(r), unit.y - m * Math.cos(r)]; };
         const [mx, my] = mouth();
@@ -298,7 +297,7 @@ export class LabScene extends Phaser.Scene {
     });
     // bản to nằm trên cùng
     this.floaters[gi][0].setDepth(6.5);
-    this.updateSlot(gi); this.updateBox();
+    this.updateSlot(gi); this.updateBox(); sfx.ding();
   }
 
   removeIng(i) {
@@ -326,7 +325,7 @@ export class LabScene extends Phaser.Scene {
     if (!this.boxSparkle) this.boxSparkle = this.add.particles(BOX.x, BOX.y, 'spark', {
       x: { min: -70, max: 70 }, y: { min: -100, max: 90 }, lifespan: 900, scale: { start: 0.9, end: 0 }, alpha: { start: 1, end: 0 },
       speedY: { min: -40, max: -10 }, frequency: 90, emitting: false }).setDepth(9);
-    if (ready && !this.boxTween) { this.boxTween = this.tweens.add({ targets: this.box, scale: 1.1, angle: 6, duration: 420, yoyo: true, repeat: -1 }); this.boxSparkle.start(); }
+    if (ready && !this.boxTween) { sfx.sparkle(); this.boxTween = this.tweens.add({ targets: this.box, scale: 1.1, angle: 6, duration: 420, yoyo: true, repeat: -1 }); this.boxSparkle.start(); }
     if (!ready && this.boxTween) { this.boxTween.stop(); this.boxTween = null; this.box.setScale(1).setAngle(0); this.boxSparkle.stop(); }
   }
 
@@ -444,41 +443,7 @@ export class LabScene extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Pet'));
   }
 
-  // ----------------- Sổ sưu tập -----------------
-  openCollection() {
-    if (this.busy) return;
-    const m = modal(this, { panelW: 500, panelH: 780, panelY: H / 2 - 10, fill: 0xfff6e0 });
-    const D = 303;
-    m.add(txt(this, W / 2, 130, 'Sổ sưu tập', 44, 0xff5fa2, { stroke: '#000000', strokeThickness: 8 }));
-    const found = CHAR_IDS.filter(id => save.data.collection[id]).length;
-    m.add(txt(this, W / 2, 178, found + ' / 5 · chạm vào nhân vật để xem', 22, 0x1d2a44));
-    CHAR_IDS.forEach((id, i) => {
-      const y = 262 + i * 118, x = 120;
-      const c = save.data.collection[id];
-      const g = this.add.graphics().setDepth(D);
-      g.fillStyle(c ? 0xffffff : 0xe6dccb); g.fillRoundedRect(40, y - 52, W - 80, 104, 18); g.lineStyle(4, 0x000000); g.strokeRoundedRect(40, y - 52, W - 80, 104, 18);
-      m.add(g);
-      const im = this.add.image(x, y + 46, id).setOrigin(0.5, 1).setDepth(D + 1);
-      im.setScale(Math.min(96 / im.height, 90 / im.width));
-      if (!c) im.setTintFill(0x000000);
-      m.add(im);
-      m.add(txt(this, 190, y - 22, c ? CHARACTERS[id].name : '???', 30, 0x1d2a44).setOrigin(0, 0.5).setDepth(D + 1));
-      if (c && c.perfect) RECIPES[id].forEach((ing, k) => m.add(this.add.image(205 + k * 50, y + 22, 'ing_' + ing).setScale(0.6).setDepth(D + 1)));
-      else if (c) m.add(txt(this, 190, y + 20, 'Công thức: chưa hoàn hảo', 20, 0x777777).setOrigin(0, 0.5).setDepth(D + 1));
-      const hit = this.add.zone(W / 2, y, W - 80, 104).setDepth(D + 2).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => { sfx.pop(); if (c) this.openInfo(id); else this.tweens.add({ targets: im, x: x + 8, duration: 50, yoyo: true, repeat: 3, onComplete: () => im.setX(x) }); });
-      m.add(hit);
-    });
-  }
-
-  openInfo(id) {
-    const t = THEMES[id];
-    const m = modal(this, { depth: 400, panelW: 460, panelH: 600, fill: 0xffffff });
-    m.add(this.add.circle(W / 2, 320, 115, id === 'tho' ? 0xbdbdbd : t.beam, id === 'tho' ? 1 : 0.45));
-    const im = this.add.image(W / 2, 435, id).setOrigin(0.5, 1); im.setScale(220 / im.height); m.add(im);
-    const nameCol = id === 'vy' ? 0x7a4fb0 : id === 'utu' ? 0x6fb6f0 : id === 'tho' ? 0x111111 : t.btn === t.bg ? 0x111111 : (id === 'dat' ? 0xa02840 : t.btn);
-    m.add(txt(this, W / 2, 480, CHARACTERS[id].name, 48, nameCol, { stroke: '#ffffff', strokeThickness: 6 }));
-    const para = txt(this, W / 2, 520, CHAR_INFO[id], 27, 0x1d2a44, { wordWrap: { width: 400, useAdvancedWrap: true }, lineSpacing: 8, fontStyle: '700' }).setOrigin(0.5, 0);
-    m.add(para);
-  }
+  // Sổ sưu tập dùng chung với phòng nuôi (js/collection.js)
+  openCollection() { if (!this.busy) openCollection(this); }
+  openInfo(id) { openInfo(this, id); }
 }

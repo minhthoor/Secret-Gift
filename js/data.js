@@ -81,11 +81,11 @@ export const FOODS = [
 ];
 
 export const WISHES = {
-  tho: 'Năm 2027 chúc Thổ việc trơn tru, tiền về đều, game làm ra không bug. Cuối tuần ngủ bù cho đã, chiều ngắm hoàng hôn, tối gà rán.',
-  utu: 'Năm 2027 chúc Utu ngủ đủ thật sự: render tự chạy, khách không nhắn lúc nửa đêm, sáng dậy vẫn kịp đi ăn sáng ngoài quán.',
-  vy:  'Năm 2027 chúc Vy tick hết danh sách du lịch: vé rẻ, trời chiều lòng, đi đâu cũng có ghẹ với ốc. Về nhà khỏi dọn, để đó mai tính.',
-  ben: 'Năm 2027 chúc Ben chốt được vụ Tây Ban Nha: giấy tờ trơn tru, bên đó cũng có bún bò. Nắng quá thì gọi về nghe mưa. Nhớ chừa cái sofa cho tụi này qua ở ké.',
-  dat: 'Năm 2027 chúc Đạt đi chơi nhiều hơn: deadline biết điều, khách duyệt key visual ngay bản đầu, cuối tuần rảnh là xách balo đi liền. Đi đâu cũng có tô mì ngon là được.',
+  tho: 'Năm 2027 chúc Thổ việc trơn tru, tiền về đều, game làm ra không bug. Cuối tuần ngủ bù cho đã, chiều ngắm hoàng hôn, tối gà rán. ☕🌅🎄',
+  utu: 'Chúc Utu năm mới ngủ đủ 8 tiếng mỗi ngày, thức dậy vì đã ngủ đủ chứ không phải vì báo thức. Thứ duy nhất khiến Utu mất ngủ là nghĩ xem có quá nhiều tiền thì nên tiêu như thế nào. 😴💰🎄',
+  vy:  'Chúc Vy một năm mới bận rộn với việc đóng đơn và đóng vali. Sáng check doanh thu, chiều check-in sân bay, tối check xem mai đi đâu chơi tiếp. 🧳✈️🎁',
+  ben: 'Mong năm sau tụi mình vẫn đón Giáng Sinh với nhau nha, vẫn ngồi lê đôi mách, vẫn cười mấy chuyện vô tri á. Chỉ khác là lúc đó Ben ngồi ở một nước khác rồi, có một công việc thiệt xịn bên bển nè. 🎄🌍✨',
+  dat: 'Chúc Đạt năm mới chân đi không mỏi, ví tiền không vơi, xin phép là được duyệt, rủ rê là có người đi, lịch đi chơi kín hơn lịch họp. 🎅🎒🎉',
 };
 
 // Thông số nuôi thú (giây).

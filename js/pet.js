@@ -1,7 +1,8 @@
 import { W, H, CHARACTERS, THEMES, ROOMS, PET, FOODS, WORK_EVENTS } from './data.js';
 import { save } from './save.js';
 import { sfx, playMusic } from './audio.js';
-import { txt, button, confetti, lights, hex } from './ui.js';
+import { txt, button, confetti, lights, hex, iconButton } from './ui.js';
+import { openCollection, bookIcon } from './collection.js';
 import { rrect, circ, star } from './art.js';
 import { dev, gearButton } from './menus.js';
 
@@ -20,7 +21,7 @@ export class PetScene extends Phaser.Scene {
   constructor() { super('Pet'); }
 
   create() {
-    playMusic('calm');
+    playMusic('pet');
     this.p = save.data.pet;
     if (!this.p) { this.scene.start('Lab'); return; }
     this.id = this.p.id; this.ch = CHARACTERS[this.id]; this.theme = THEMES[this.id]; this.room = ROOMS[this.id];
@@ -148,7 +149,7 @@ export class PetScene extends Phaser.Scene {
     const plate = this.add.rectangle(0, -2, 22, 40, 0xfff3e0);
     this.lever = this.add.rectangle(0, -8, 13, 20, 0x333333).setStrokeStyle(2, 0x000000);
     sw.add([plate, this.lever]); sw.setSize(60, 80).setInteractive({ useHandCursor: true });
-    sw.on('pointerup', () => { if (this.mode) return; this.roomLight = !this.roomLight; sfx.pop(); this.applyLights(); });
+    sw.on('pointerup', () => { if (this.mode) return; this.roomLight = !this.roomLight; sfx.click(); this.applyLights(); });
 
     this.dark = this.add.rectangle(W / 2, H / 2, W, H, 0x0a0a24, 0.68).setDepth(D_DARK).setVisible(false);
   }
@@ -202,6 +203,8 @@ export class PetScene extends Phaser.Scene {
     this.add.rectangle(34, 82, 408, 18, 0x3a2a30).setOrigin(0, 0.5).setDepth(21).setStrokeStyle(4, 0x000000);
     this.growBar = this.add.rectangle(36, 82, 0, 12, 0xffd84a).setOrigin(0, 0.5).setDepth(21);
     gearButton(this, 502, 58, 0xffd84a);
+    // Sổ sưu tập ngay dưới nút cài đặt
+    iconButton(this, 502, 128, bookIcon, () => { sfx.pop(); openCollection(this); }, 0xffd84a).setDepth(21);
   }
 
   drawControls() {
@@ -312,7 +315,7 @@ export class PetScene extends Phaser.Scene {
     if (r === 2) this.tweens.add({ targets: this.hero, scaleX: { from: 1, to: 1.15 }, scaleY: { from: 1, to: 0.85 }, duration: 120, yoyo: true, onComplete: reset });
     const h = this.add.image(CX + Phaser.Math.Between(-60, 60), FEET_Y - this.heroImg.displayHeight, 'heart').setDepth(30);
     this.tweens.add({ targets: h, y: h.y - 80, alpha: 0, duration: 900, onComplete: () => h.destroy() });
-    sfx.bell();
+    sfx.giggle();
   }
 
   doAction(i) {
@@ -322,7 +325,7 @@ export class PetScene extends Phaser.Scene {
 
   // Lớp hành động che khu nút. closable: chạm ra ngoài là đóng (không có nút X).
   openMode(mode, hint, closable = true) {
-    this.mode = mode;
+    this.mode = mode; sfx.open();
     this.modeItems = [];
     if (closable) {
       // chạm ra ngoài khung là đóng; chạm trong khung thì không
@@ -357,7 +360,7 @@ export class PetScene extends Phaser.Scene {
       this.modeItems.push(plate, im);
       const tryEat = () => {
         const m = this.mouth();
-        if (Phaser.Math.Distance.Between(im.x, im.y, m.x, m.y) >= 150) { this.tweens.add({ targets: im, x, y, duration: 200 }); return; }
+        if (Phaser.Math.Distance.Between(im.x, im.y, m.x, m.y) >= 150) { sfx.drop(); this.tweens.add({ targets: im, x, y, duration: 200 }); return; }
         if (this.p.stats.hunger > PET.feedRefuse) {
           sfx.no(); this.tweens.add({ targets: this.hero, x: CX + 12, duration: 70, yoyo: true, repeat: 3, onComplete: () => this.hero.setX(CX) });
           this.tweens.add({ targets: im, x, y, duration: 300 }); return;
@@ -373,7 +376,7 @@ export class PetScene extends Phaser.Scene {
           this.tweens.add({ targets: im, scale: 1, duration: 250, delay: 300, ease: 'Back.out', onComplete: () => im.setInteractive({ draggable: true, useHandCursor: true }) });
         } });
       };
-      im.on('dragstart', () => { im.dragged = true; });
+      im.on('dragstart', () => { im.dragged = true; sfx.pickup(); });
       im.on('drag', (p, dx, dy) => { im.x = dx; im.y = dy; });
       im.on('dragend', tryEat);
       im.on('pointerup', () => { if (im.dragged) { im.dragged = false; return; } const m = this.mouth(); im.x = m.x; im.y = m.y; tryEat(); });
@@ -391,6 +394,7 @@ export class PetScene extends Phaser.Scene {
     const bubbles = [];
     let lastB = null, sound = 0;
     const soap = this.add.image(W / 2, 810, 'soap').setScale(1.2).setDepth(46).setInteractive({ draggable: true, useHandCursor: true });
+    soap.on('dragstart', () => sfx.pickup());
     this.modeItems.push(soap);
     const home = { x: soap.x, y: soap.y };
     this.tweens.add({ targets: soap, angle: { from: -6, to: 6 }, duration: 500, yoyo: true, repeat: -1 });
@@ -535,7 +539,7 @@ export class PetScene extends Phaser.Scene {
     const q = txt(this, 0, -130, ev.q, 26, 0x1d2a44, { wordWrap: { width: 420 } });
     card.add([g, title, q]);
     items.push(card);
-    sfx.no();
+    sfx.alert();
     // thẻ bật ra và lắc để người chơi dừng tay, các lựa chọn hiện dần sau đó
     card.setScale(0.3);
     this.tweens.add({ targets: card, scale: 1, duration: 350, ease: 'Back.out' });

@@ -65,7 +65,7 @@ class TitleScene extends Phaser.Scene {
     show();
     this.time.addEvent({ delay: 1300, loop: true, callback: show });
     button(this, W / 2, 760, 'Bắt đầu', () => {
-      unlockAudio(); playMusic('calm');
+      unlockAudio(); playMusic('title');
       if (save.data.pet) this.askContinue(); else this.scene.start('Lab');
     }, { w: 280, h: 76, size: 36 });
     soundButton(this, W - 44, 44);
